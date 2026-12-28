@@ -11,17 +11,22 @@
 <link rel="apple-touch-icon" href="/icon-180.png">
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="pwa.css">
+<link rel="stylesheet" href="family.css">
 </head>
 <body>
 <header class="topbar">
  <a class="brand" href="#top"><span class="seal">长安</span><span>长安过年<small>2027 · 家庭旅行样板</small></span></a>
  <nav aria-label="主要导航"><a href="#itinerary">每日行程</a><a href="#transport">交通住宿</a><a href="#prepare">出发准备</a><a href="#budget">家庭预算</a></nav>
- <div class="app-actions"><button class="outline" id="fullInstall" data-install>安装 App</button><button class="mode-switch" id="elderMode">长辈模式</button><button class="print" onclick="window.print()">打印</button></div>
+ <div class="app-actions"><button class="outline family-entry" data-family-open>家庭共享</button><button class="outline" id="fullInstall" data-install>安装 App</button><button class="mode-switch" id="elderMode">长辈模式</button><button class="print" id="printApp">打印</button></div>
 </header>
 <aside class="app-status" id="fullStatus" role="status">正在准备离线内容…</aside>
+<div class="family-banner full-family-banner" id="fullFamilyBanner"><span data-family-status>公开行程预览</span><button data-family-open>家庭共享 / 管理后台</button><button data-family-sync hidden>同步</button></div>
+<div class="family-notice" id="fullFamilyNotice" hidden></div>
 <main class="elder-shell" id="elderView" hidden>
   <header class="elder-header"><div class="elder-brand"><img src="/icon-192.png" alt="" width="48" height="48"><div>西安家庭之旅<small>2027 春节</small></div></div><button id="fullMode" class="elder-quiet">完整版</button></header>
   <div class="elder-status-row"><span id="elderStatus" role="status">正在准备离线内容…</span><button data-install class="elder-quiet">安装 App</button></div>
+  <div class="family-banner elder-family-banner"><span data-family-status>公开行程预览</span><button data-family-open>家庭共享</button><button data-family-sync hidden>同步</button></div>
+  <div class="family-notice" id="elderFamilyNotice" hidden></div>
   <section class="elder-today">
     <div class="elder-date-label" id="elderDateLabel"></div>
     <h1 id="elderDate"></h1>
@@ -44,6 +49,26 @@
   <a class="elder-back" href="#elderView">↑ 回到顶部</a>
 </main>
 <dialog id="installDialog" class="install-dialog"><h2>把西安之旅装到手机</h2><p>安装后，可从手机桌面直接打开。</p><div id="installInstructions"></div><button id="closeInstall" class="mode-switch">我知道了</button></dialog>
+<dialog id="familyDialog" class="family-dialog" aria-labelledby="familyDialogTitle">
+  <header class="family-dialog-head"><div><h2 id="familyDialogTitle">家庭共享</h2><p id="familyDialogSubtitle">专属行程 · 安全同步</p></div><button id="familyClose" class="outline" aria-label="关闭家庭共享">关闭</button></header>
+  <div id="familyDialogStatus" class="family-dialog-status" role="status" aria-live="polite"></div>
+  <section id="familySetup" hidden><h3>共享服务尚未连接</h3><p>公开样板与离线浏览仍可使用；数据库服务接通后，才能授权家人和保存共享资料。</p></section>
+  <section id="familyJoinArea" hidden>
+    <h3>我是家庭成员</h3><p>打开管理员发来的专属邀请链接，或者粘贴邀请链接/访问码，即可一次授权。之后 App 联网会自动同步。</p>
+    <form id="familyJoinForm"><label for="familyCode">邀请链接或访问码</label><input id="familyCode" autocomplete="off" autocapitalize="off" spellcheck="false" required placeholder="粘贴家人发来的邀请"><button class="family-primary" type="submit">加入家庭</button></form>
+    <hr><h3>我是管理员</h3><form id="familyLoginForm"><label for="familyEmail">管理员邮箱</label><input id="familyEmail" type="email" autocomplete="username" required placeholder="你的邮箱"><label for="familyPassword">密码</label><input id="familyPassword" type="password" autocomplete="current-password" required placeholder="管理员密码"><div class="family-button-row"><button class="family-primary" type="submit">管理员登录</button><button class="outline" id="familySignup" type="button">首次注册</button></div></form><p class="family-hint">仅限已授权并验证邮箱的管理员；注册后按邮件验证再登录。</p>
+  </section>
+  <section id="familyReader" hidden><h3>已授权的家庭成员</h3><p>读取管理员最新保存的行程；离线会保留上一版已下载数据。</p><p id="familyMemberInfo"></p><div class="family-button-row"><button class="family-primary" data-family-sync>立即同步</button><button class="outline" data-family-logout>退出并清除共享资料</button></div></section>
+  <section id="familyAdmin" hidden>
+    <div class="family-admin-top"><div><h3>管理员后台</h3><p id="familyAdminMeta"></p></div><button class="outline" data-family-logout>退出</button></div>
+    <div class="family-admin-tabs" role="tablist" aria-label="管理分类"><button class="active" data-admin-tab="overview">酒店与通知</button><button data-admin-tab="days">每日行程</button><button data-admin-tab="devices">家庭成员</button></div>
+    <section id="admin-overview" class="family-admin-panel"><label for="adminHotel">酒店中文名称、地址、入住信息</label><textarea id="adminHotel" rows="4" maxlength="6000" placeholder="确认后填写，爸妈的 App 自动更新"></textarea><label for="adminContact">联系人及紧急联络资料</label><textarea id="adminContact" rows="3" maxlength="6000" placeholder="旅行社、司机、家人"></textarea><label for="adminNotice">家庭通知 / 临时集合提醒</label><textarea id="adminNotice" rows="3" maxlength="4000" placeholder="例如：明早 8:30 大堂集合"></textarea></section>
+    <section id="admin-days" class="family-admin-panel" hidden><label for="adminDay">选择日期</label><select id="adminDay"></select><label for="adminTitle">行程标题</label><input id="adminTitle" maxlength="200"><label for="adminSummary">行程概览</label><textarea id="adminSummary" rows="2" maxlength="600"></textarea><div class="family-two"><div><label for="adminMeal">用餐</label><input id="adminMeal" maxlength="200"></div><div><label for="adminStay">住宿</label><input id="adminStay" maxlength="200"></div></div><label for="adminNote">注意事项</label><textarea id="adminNote" rows="3" maxlength="2000"></textarea><h4>当天时间表</h4><div id="adminEvents"></div><button class="outline" id="adminAddEvent">＋ 添加安排</button></section>
+    <section id="admin-devices" class="family-admin-panel" hidden><p>为妈妈、爸爸分别生成专属链接。访问码不写入公开仓库。家人打开链接或在 App 粘贴访问码即可加入。</p><form id="adminInviteForm"><label for="adminDeviceLabel">成员称呼</label><input id="adminDeviceLabel" maxlength="80" placeholder="例如：妈妈" required><button class="family-primary" type="submit">生成邀请</button></form><div id="adminInviteResult" hidden><label for="adminInviteLink">本次专属邀请链接</label><textarea readonly id="adminInviteLink" rows="3"></textarea><button class="outline" id="adminCopyInvite">复制邀请链接</button><small>安全提醒：链接能读取家庭资料，只发给对应家人。不再使用时可撤销。</small></div><h4>已授权成员</h4><div id="adminDeviceList"></div></section>
+    <div class="family-admin-save" id="adminSaveBar"><span id="adminDirty">暂无未保存修改</span><button class="family-primary" id="adminSave">保存并同步</button></div>
+    <p class="family-hint">保存后 App 在线时约 45 秒内自动刷新；重新打开或手动同步时也会获取最新资料。</p>
+  </section>
+</dialog>
 <main id="top">
 <section class="hero">
  <div class="hero-inner"><div class="hero-copy">
@@ -101,4 +126,6 @@
 <div id="toast" role="status" aria-live="polite"></div>
 <script src="app.js"></script>
 <script src="pwa.js"></script>
+<script src="family-config.js"></script>
+<script src="family.js"></script>
 </body></html>

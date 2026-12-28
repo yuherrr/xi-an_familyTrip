@@ -18,7 +18,7 @@
     full.hidden=mode==="elder";
     if (persist) write("mode",mode);
     if (mode==="elder") { renderDay(); }
-    if (persist) { history.replaceState(null,"",location.pathname+location.search); window.scrollTo(0,0); }
+    if (persist) { if(!location.hash.startsWith("#join="))history.replaceState(null,"",location.pathname+location.search); window.scrollTo(0,0); }
   }
   const travelText = [
     "槟城飞上海浦东，滴滴往返市区，晚上飞西安；务必准时返回机场。23:55抵达，旅行社专车接机。",
@@ -46,7 +46,7 @@
     $("elderMeal").textContent=day.meal;
     $("elderFoodText").textContent=selectedDay===0?"上海可尝小笼包、生煎包；晚餐优先配合航班。":selectedDay===6?"按航班时间安排早餐或简餐。":"西安可按体力尝试肉夹馍、羊肉泡馍、油泼面等，注意吃热食、及时喝水。";
     $("elderStay").textContent=day.stay;
-    $("elderTravelText").textContent=travelText[selectedDay]||day.summary;
+    $("elderTravelText").textContent=$("hotel").readOnly?day.summary:(travelText[selectedDay]||day.summary);
     $("elderWeather").textContent=selectedDay===6?"深圳、槟城与西安温差较大，按当地预报调整穿衣。":selectedDay===0?"上海中转后深夜抵达西安，注意两地温差并随身带保暖层。":"西安2月上旬历史气温参考：早晚约 -2°C，白天约 7°C（可能更冷或更暖）。";
     const clothing=selectedDay===6?["轻便外套，方便进入空调环境","长裤、舒适鞋子","把厚外套装进随身可取的行李"]:["保暖内衣＋毛衣或抓绒","羽绒服、防风外套、围巾或帽子","保暖长裤、厚袜、舒适防滑鞋"];
     $("elderClothing").replaceChildren(...clothing.map(text=>{const li=document.createElement("li");li.textContent=text;return li}));
@@ -55,7 +55,11 @@
     $("elderCopyHotel").disabled=!hotel;
   }
   function pick(index) { selectedDay=Math.max(0,Math.min(DAYS.length-1,index));renderDay(); }
-  DAYS.forEach((day,i)=>{const opt=document.createElement("option");opt.value=i;opt.textContent="2月"+Number(day.d)+"日 · "+day.tag;$("elderDaySelect").append(opt)});
+  function renderOptions(){
+    $("elderDaySelect").replaceChildren(...DAYS.map((day,i)=>{const opt=document.createElement("option");opt.value=i;opt.textContent="2月"+Number(day.d)+"日 · "+day.tag;return opt}));
+  }
+  renderOptions();
+  document.addEventListener("trip:data",()=>{renderOptions();renderDay()});
   $("elderDaySelect").addEventListener("change",e=>pick(Number(e.target.value)));
   $("prevDay").addEventListener("click",()=>pick(selectedDay-1));
   $("nextDay").addEventListener("click",()=>pick(selectedDay+1));
@@ -67,7 +71,7 @@
     try{await navigator.clipboard.writeText(hotel);toast("酒店资料已复制")}catch{toast("无法自动复制，请长按酒店资料选择复制")}
   });
   $("elderContact").value=read("elderContact","");
-  $("elderContact").addEventListener("input",()=>write("elderContact",$("elderContact").value));
+  $("elderContact").addEventListener("input",()=>{if(!$("elderContact").readOnly)write("elderContact",$("elderContact").value)});
   selectedDay=todayIndex().index;
   // A phone or freshly installed standalone app defaults to the simplified mode.
   setMode(savedMode==="full"||savedMode==="elder"?savedMode:(standalone()||matchMedia("(max-width: 700px)").matches?"elder":"full"),false);
@@ -122,6 +126,7 @@
   $("refreshApp").addEventListener("click",async()=>{
     if(!navigator.onLine){toast("请先连接网络");return;}
     if(registration){try{await registration.update()}catch{}}
+    document.dispatchEvent(new Event("trip:sync"));
     location.reload();
   });
 })();

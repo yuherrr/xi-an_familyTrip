@@ -1,8 +1,8 @@
 "use strict";
 // Increment when any cached application file changes.
-const CACHE = "changan-pwa-v1";
+const CACHE = "changan-pwa-v2";
 const ASSETS = ["/", "/index.html", "/style.css", "/app.js", "/pwa.css", "/pwa.js",
-  "/manifest.webmanifest", "/xi-an.png", "/icon-180.png", "/icon-192.png",
+  "/family.css", "/family-config.js", "/family.js", "/manifest.webmanifest", "/xi-an.png", "/icon-180.png", "/icon-192.png",
   "/icon-512.png", "/icon-maskable.png"];
 self.addEventListener("install", event => {
   event.waitUntil((async () => {

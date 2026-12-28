@@ -67,12 +67,14 @@ const esc=s=>String(s).replace(/[&<>"']/g,x=>({"&":"&amp;","<":"&lt;",">":"&gt;"
 let toastTimer;
 function toast(msg){$("toast").textContent=msg;$("toast").classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>$("toast").classList.remove("show"),2000)}
 function renderDays(){
- $("dayTabs").innerHTML=DAYS.map((d,i)=>'<button class="day-tab'+(i===0?' active':'')+'" data-day="'+i+'"><b>'+d.d+'日</b><small>'+d.week+' · '+d.lunar+'</small><div style="font-size:12px;margin-top:5px">'+d.tag+'</div></button>').join("");
- $("days").innerHTML=DAYS.map((d,i)=>'<details class="day-card" id="day-'+i+'" '+(i===0?"open":"")+'><summary><div class="date-box"><small>2月</small><b>'+d.d+'</b><small>'+d.week+'</small></div><div class="day-title"><span class="badge">'+d.tag+'</span><h3>'+d.title+'</h3><p>'+d.summary+'</p></div><span class="chev" aria-hidden="true">+</span></summary><div class="day-content"><ul class="timeline">'+d.events.map(e=>'<li><time>'+e[0]+'</time><section><h4>'+e[1]+'</h4><p>'+e[2]+'</p></section></li>').join("")+'</ul><div class="meals"><span>用餐：'+d.meal+'</span><span>住宿：'+d.stay+'</span></div><div class="day-note">'+d.note+'</div></div></details>').join("");
+ const expanded=new Set([...document.querySelectorAll(".day-card[open]")].map(d=>d.id));
+ $("dayTabs").innerHTML=DAYS.map((d,i)=>'<button class="day-tab'+(i===0?' active':'')+'" data-day="'+i+'"><b>'+esc(d.d)+'日</b><small>'+esc(d.week)+' · '+esc(d.lunar)+'</small><div style="font-size:12px;margin-top:5px">'+esc(d.tag)+'</div></button>').join("");
+ $("days").innerHTML=DAYS.map((d,i)=>'<details class="day-card" id="day-'+i+'" '+((expanded.size?expanded.has("day-"+i):i===0)?"open":"")+'><summary><div class="date-box"><small>2月</small><b>'+esc(d.d)+'</b><small>'+esc(d.week)+'</small></div><div class="day-title"><span class="badge">'+esc(d.tag)+'</span><h3>'+esc(d.title)+'</h3><p>'+esc(d.summary)+'</p></div><span class="chev" aria-hidden="true">+</span></summary><div class="day-content"><ul class="timeline">'+d.events.map(e=>'<li><time>'+esc(e[0])+'</time><section><h4>'+esc(e[1])+'</h4><p>'+esc(e[2])+'</p></section></li>').join("")+'</ul><div class="meals"><span>用餐：'+esc(d.meal)+'</span><span>住宿：'+esc(d.stay)+'</span></div><div class="day-note">'+esc(d.note)+'</div></div></details>').join("");
  document.querySelectorAll(".day-tab").forEach(b=>b.addEventListener("click",()=>{const target=$("day-"+b.dataset.day);document.querySelectorAll(".day-tab").forEach(x=>x.classList.toggle("active",x===b));document.querySelectorAll(".day-card").forEach(x=>{x.open=x===target});target.scrollIntoView({behavior:"smooth",block:"start"});$("expandAll").textContent="展开全部"}));
- $("expandAll").addEventListener("click",()=>{const items=[...document.querySelectorAll(".day-card")],open=items.every(x=>x.open);items.forEach(x=>x.open=!open);$("expandAll").textContent=open?"展开全部":"收起全部"});
+ $("expandAll").onclick=()=>{const items=[...document.querySelectorAll(".day-card")],open=items.every(x=>x.open);items.forEach(x=>x.open=!open);$("expandAll").textContent=open?"展开全部":"收起全部"};
 }
 renderDays();
+$("printApp").addEventListener("click",()=>window.print());
 const daysUntil=Math.ceil((new Date("2027-02-07T00:05:00+08:00").getTime()-Date.now())/86400000);$("countdown").textContent=daysUntil>0?daysUntil+" 天":daysUntil>=-6?"旅程中":"旅行结束";
 let packed=read("packed",{});if(!packed||typeof packed!=="object")packed={};
 function renderChecklist(){

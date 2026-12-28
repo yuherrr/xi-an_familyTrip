@@ -1,0 +1,50 @@
+.family-banner{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;background:#f1e9de;color:#554032;padding:8px 12px;font-size:14px;line-height:1.45}
+.family-banner button{background:white;color:#782623;border:1px solid #d5c5b6;font-weight:700;border-radius:8px;padding:8px 12px;min-height:40px}
+.family-banner[data-connected="yes"]{background:#e9f1e6;color:#285235}
+.elder-family-banner{margin:0 0 13px;border-radius:10px;justify-content:space-between;font-size:16px}
+.elder-family-banner button{min-height:46px;font-size:16px}
+body[data-mode=elder] .full-family-banner,body[data-mode=elder] #fullFamilyNotice{display:none!important}
+.family-notice{background:#fff2cc;border:1px solid #ddc48a;color:#6c4316;border-radius:10px;padding:13px 16px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:17px;font-weight:700;margin:10px auto;max-width:1120px}
+.elder-shell .family-notice{margin:0 0 14px}
+.family-dialog{max-width:min(94vw,700px);width:700px;max-height:90dvh;padding:22px;border:1px solid #d5c2aa;border-radius:16px;background:#fffdf8;color:#2d2924;font-size:16px;box-shadow:0 15px 50px #20120833;overflow:auto}
+.family-dialog::backdrop{background:#211811a8}
+.family-dialog-head,.family-admin-top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.family-dialog h2{font-family:inherit;font-size:26px;line-height:1.3;color:var(--red);margin:0}
+.family-dialog h3{margin:18px 0 5px;font-family:inherit;font-size:21px;color:#782623}
+.family-dialog h4{margin:18px 0 7px;color:#782623;font-size:18px}
+.family-dialog p{margin:6px 0 14px;line-height:1.6}
+.family-dialog-head p{color:#6f6254;font-size:14px}
+.family-dialog label{display:block;font-weight:750;margin:12px 0 4px;font-size:15px}
+.family-dialog input,.family-dialog textarea,.family-dialog select{width:100%;padding:10px 11px;border:1px solid #cdbda9;border-radius:8px;background:#fff;color:#2d2924;font:inherit;min-height:46px}
+.family-dialog textarea{resize:vertical}
+.family-dialog button{font-size:15px;min-height:44px;white-space:normal}
+.family-primary{display:inline-flex;align-items:center;justify-content:center;min-height:46px;background:var(--red);color:#fff;border:1px solid var(--red);border-radius:8px;padding:10px 16px;font-weight:750;cursor:pointer}
+.family-primary:hover{background:#7e2020}.family-primary:disabled{opacity:.6;cursor:not-allowed}
+#familyJoinForm,#familyLoginForm,#adminInviteForm{display:grid;gap:5px}
+#familyJoinForm .family-primary,#adminInviteForm .family-primary{margin:9px 0}
+.family-button-row{display:flex;gap:9px;flex-wrap:wrap;margin-top:12px}
+.family-button-row>button{flex:1}
+.family-hint,.family-dialog small{color:#6a5d50;font-size:13px;display:block;margin-top:10px;line-height:1.5}
+.family-dialog hr{border:0;border-top:1px solid #e4d9ca;margin:20px 0}
+.family-dialog-status{margin:8px 0;white-space:pre-wrap;overflow-wrap:anywhere;color:#6f432c;font-size:14px;font-weight:650}
+.family-dialog-status:empty{display:none}
+.family-dialog-status[data-error=yes]{background:#fce4de;color:#8d1f1e;border-radius:8px;padding:11px}
+.family-dialog-status[data-error=no]{background:#e4f0e0;color:#275139;border-radius:8px;padding:11px}
+.family-admin-tabs{display:flex;gap:5px;overflow:auto;border-bottom:1px solid #ddcdbb;margin-top:10px}
+.family-admin-tabs button{flex:1;border:0;background:transparent;color:#675647;font-weight:750;padding:10px 5px;border-bottom:3px solid transparent}
+.family-admin-tabs button.active{color:#a72d2c;border-bottom-color:#a72d2c}
+.family-admin-panel{padding-bottom:12px}
+.family-two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.family-event{border:1px solid #e5d9c8;padding:12px;border-radius:10px;background:#faf7f1;margin:10px 0}
+.family-event-head{display:flex;align-items:center;justify-content:space-between;gap:5px}
+.family-event-head strong{color:#782623}
+.family-event-head button{min-height:38px;color:#8f322b;font-size:13px;padding:4px 10px}
+.family-event label{margin-top:8px}
+.family-admin-save{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 0;border-top:1px solid #ddcdbb;position:sticky;bottom:-22px;background:#fffdf8}
+#adminDirty{font-size:14px;color:#6c5b4c}
+#adminInviteResult{padding:12px;background:#f3ecde;border-radius:9px;margin:12px 0}
+.family-device{display:flex;align-items:center;gap:12px;justify-content:space-between;border-bottom:1px solid #e5d9c8;padding:12px 1px}
+.family-device p{font-size:14px;color:#6c5b4c;margin:3px 0}
+.family-device button{flex-shrink:0}
+@media(max-width:600px){.family-dialog{padding:15px;max-width:96vw;max-height:93dvh}.family-two{grid-template-columns:1fr}.family-admin-save{bottom:-15px}.app-actions .family-entry{display:none}.family-banner{font-size:14px}.elder-family-banner{font-size:16px}.family-dialog h2{font-size:23px}}
+@media print{.family-banner,.family-dialog{display:none!important}}
