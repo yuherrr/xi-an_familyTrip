@@ -4,14 +4,46 @@
 <meta charset="utf-8"><meta name="robots" content="noindex,nofollow"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>长安过年 · 2027 家庭旅行</title>
 <meta name="description" content="2027年春节，四人的上海中转与西安家庭旅行手册，行程、交通、行李与预算一站整理。">
+<meta name="theme-color" content="#a72d2c">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/icon-180.png">
 <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="pwa.css">
 </head>
 <body>
 <header class="topbar">
  <a class="brand" href="#top"><span class="seal">长安</span><span>长安过年<small>2027 · 家庭旅行样板</small></span></a>
  <nav aria-label="主要导航"><a href="#itinerary">每日行程</a><a href="#transport">交通住宿</a><a href="#prepare">出发准备</a><a href="#budget">家庭预算</a></nav>
- <button class="print" onclick="window.print()">打印手册</button>
+ <div class="app-actions"><button class="outline" id="fullInstall" data-install>安装 App</button><button class="mode-switch" id="elderMode">长辈模式</button><button class="print" onclick="window.print()">打印</button></div>
 </header>
+<aside class="app-status" id="fullStatus" role="status">正在准备离线内容…</aside>
+<main class="elder-shell" id="elderView" hidden>
+  <header class="elder-header"><div class="elder-brand"><img src="/icon-192.png" alt="" width="48" height="48"><div>西安家庭之旅<small>2027 春节</small></div></div><button id="fullMode" class="elder-quiet">完整版</button></header>
+  <div class="elder-status-row"><span id="elderStatus" role="status">正在准备离线内容…</span><button data-install class="elder-quiet">安装 App</button></div>
+  <section class="elder-today">
+    <div class="elder-date-label" id="elderDateLabel"></div>
+    <h1 id="elderDate"></h1>
+    <h2 id="elderTitle"></h2>
+    <p id="elderSummary"></p>
+    <div class="elder-date-nav"><button id="prevDay">← 前一天</button><button id="nowDay">回到当天</button><button id="nextDay">后一天 →</button></div>
+    <label for="elderDaySelect">查看其他日期</label><select id="elderDaySelect"></select>
+  </section>
+  <nav class="elder-shortcuts" aria-label="快捷查看">
+    <a href="#elderItinerary">今日行程</a><a href="#elderClothes">穿衣建议</a><a href="#elderFood">用餐安排</a>
+    <a href="#elderTravel">交通住宿</a><a href="#elderPayment">如何付款</a><a href="#elderHelp">紧急联系</a>
+  </nav>
+  <section class="elder-panel" id="elderItinerary"><h2>当天行程</h2><ol id="elderEvents"></ol><p class="elder-note" id="elderNote"></p></section>
+  <section class="elder-panel" id="elderClothes"><h2>今天怎么穿？</h2><p id="elderWeather"></p><ul id="elderClothing"></ul><small>气温仅为历史参考，不是实时天气；出发前请确认预报。</small></section>
+  <section class="elder-panel" id="elderFood"><h2>用餐安排</h2><p class="elder-emphasis" id="elderMeal"></p><p id="elderFoodText"></p></section>
+  <section class="elder-panel" id="elderTravel"><h2>交通与住宿</h2><p><strong>住宿：</strong><span id="elderStay"></span></p><p id="elderTravelText"></p><div class="elder-info"><strong>酒店中文名称及地址</strong><p id="elderHotel"></p><button id="elderCopyHotel">复制酒店资料</button></div></section>
+  <section class="elder-panel" id="elderPayment"><h2>在中国怎么付款？</h2><ol class="elder-steps"><li>打开 TNG eWallet，确认可以使用境外付款。</li><li>看到支持 Alipay+ 的商家二维码，点 Scan 扫码；若商家扫描你的付款码，则选择境外付款码。</li><li>看清楚人民币金额和马币扣款，再确认付款。</li></ol><p>付款失败时请家人协助，备用支付宝或少量人民币现金。付款需要网络及账户可用；本手册不能付款。</p><a class="elder-link" href="https://www.tngdigital.com.my/blog/how-to-use-alipay-qr-payment-with-tng-ewallet-in-china/" target="_blank" rel="noopener">TNG 官方使用说明（联网）</a></section>
+  <section class="elder-panel" id="elderHelp"><h2>需要帮助时</h2><p>先联系同行家人、旅行社或酒店前台。</p><label for="elderContact">家人及旅行社联系电话（仅存本机）</label><textarea id="elderContact" rows="3" placeholder="尚未填写，请出发前让家人填写。"></textarea><div class="elder-emergency"><a href="tel:110"><strong>110</strong>报警</a><a href="tel:120"><strong>120</strong>急救</a><a href="tel:119"><strong>119</strong>火警</a></div><small>中国大陆紧急电话，紧急情况使用。<a href="https://english.www.gov.cn/2025special/bizexpatsinchina2025" target="_blank" rel="noopener">官方指南（联网）</a></small></section>
+  <section class="elder-panel"><h2>没有网络也可以看</h2><p>出发前用网络打开本手册，等待显示「离线内容已准备完成」。行程、穿衣、付款指南和本机资料都可在无网络时查看。地图、外部网站和付款仍需要网络。</p><button class="elder-wide" id="refreshApp">联网获取最新行程</button><small>浏览器清理数据后，需要联网重新准备。</small></section>
+  <a class="elder-back" href="#elderView">↑ 回到顶部</a>
+</main>
+<dialog id="installDialog" class="install-dialog"><h2>把西安之旅装到手机</h2><p>安装后，可从手机桌面直接打开。</p><div id="installInstructions"></div><button id="closeInstall" class="mode-switch">我知道了</button></dialog>
 <main id="top">
 <section class="hero">
  <div class="hero-inner"><div class="hero-copy">
@@ -68,4 +100,5 @@
 <footer>长安过年 · 2027 家庭旅行手册 <span>愿我们一路平安，满载回忆。</span></footer>
 <div id="toast" role="status" aria-live="polite"></div>
 <script src="app.js"></script>
+<script src="pwa.js"></script>
 </body></html>

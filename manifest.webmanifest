@@ -1,0 +1,18 @@
+{
+  "id": "/",
+  "name": "长安过年 · 西安家庭之旅",
+  "short_name": "西安之旅",
+  "description": "2027年春节家庭旅行手册，支持长辈模式与离线查看。",
+  "lang": "zh-Hans",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#faf7f1",
+  "theme_color": "#a72d2c",
+  "icons": [
+    {"src": "/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "/icon-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}

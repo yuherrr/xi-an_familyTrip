@@ -1,0 +1,64 @@
+[hidden]{display:none!important}
+.app-actions{display:flex;align-items:center;gap:8px}
+.mode-switch{background:var(--red);color:white;border:1px solid var(--red);border-radius:8px;padding:10px 16px;font-weight:750;white-space:nowrap;cursor:pointer}
+.mode-switch:hover{background:var(--red2)}
+.app-status{font-size:13px;padding:5px 16px;text-align:center;background:#efe8da;color:#514337}
+.app-status[data-ready="yes"]{background:#e4eee3;color:#234c37}
+.app-status[data-offline="yes"]{background:#fff0d0;color:#704513}
+body[data-mode="elder"] .topbar,body[data-mode="elder"] #top,body[data-mode="elder"] #fullStatus,body[data-mode="elder"]>footer{display:none}
+.elder-shell{max-width:760px;margin:auto;padding:16px 16px 35px;line-height:1.65;font-size:19px;color:#2e2925;scroll-margin-top:0}
+.elder-header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:13px}
+.elder-brand{display:flex;align-items:center;gap:10px;font-size:21px;font-weight:800;line-height:1.25}
+.elder-brand img{border-radius:12px;flex-shrink:0}
+.elder-brand small{display:block;font-size:14px;color:#685b50;margin-top:3px;font-weight:600}
+.elder-quiet,.elder-panel button,.elder-wide{display:inline-flex;align-items:center;justify-content:center;border:1px solid #c5b7a6;background:white;color:#50382b;min-height:48px;padding:10px 15px;border-radius:9px;font-size:17px;font-weight:750;white-space:normal}
+.elder-status-row{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:15px;margin-bottom:16px}
+#elderStatus{flex:1;background:#eee6d8;border-radius:8px;padding:9px 12px;line-height:1.4}
+#elderStatus[data-ready="yes"]{color:#225038;background:#e1efdf}
+#elderStatus[data-offline="yes"]{color:#704513;background:#fff0d0}
+.elder-today{padding:24px;background:linear-gradient(130deg,#a72d2c,#70201e);color:#fff9ef;border-radius:18px;box-shadow:0 5px 18px #6e251e22}
+.elder-date-label{font-size:16px;color:#ffe4bd;font-weight:700;margin:0 0 5px}
+.elder-today h1{font-size:clamp(33px,8vw,43px);line-height:1.2;margin:0 0 16px}
+.elder-today h2{font-family:inherit;font-size:25px;line-height:1.45;color:white;margin:0 0 7px;letter-spacing:0}
+.elder-today p{margin:0 0 22px;color:#fff0dd;font-size:18px}
+.elder-date-nav{display:grid;grid-template-columns:1fr 1.1fr 1fr;gap:8px;margin-bottom:15px}
+.elder-date-nav button{border:1px solid #ffffffa0;background:#fff9ed;color:#70201e;font-weight:750;border-radius:9px;min-height:52px;padding:8px 3px;font-size:16px;line-height:1.3}
+.elder-date-nav button:disabled{opacity:.4;cursor:default}
+.elder-today label{display:block;font-size:16px;margin-bottom:4px;color:#fff5e8}
+.elder-today select{width:100%;min-height:49px;border-radius:8px;border:1px solid #d4ad95;padding:9px;background:#fff9ef;color:#532e23;font-weight:650;font-size:17px}
+.elder-shortcuts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin:16px 0}
+.elder-shortcuts a{background:#fff;border:1px solid #ded2c2;border-radius:11px;display:flex;align-items:center;justify-content:center;text-align:center;font-size:18px;color:#782623;font-weight:750;min-height:63px;padding:8px 5px}
+.elder-panel{background:#fff;border:1px solid #e1d8ca;border-radius:15px;margin:15px 0;padding:22px;scroll-margin-top:18px}
+.elder-panel h2{font-size:25px;line-height:1.35;margin:0 0 16px;color:#782623;font-family:inherit;letter-spacing:0}
+.elder-panel p{margin:8px 0 16px}
+.elder-panel small{display:block;color:#5b5047;font-size:15px;line-height:1.6}
+.elder-panel ul,.elder-panel ol{padding-left:24px}
+.elder-panel li{margin-bottom:9px}
+#elderEvents{list-style:none;margin:0;padding:0}
+#elderEvents li{position:relative;border-left:3px solid #c88868;margin:0;padding:0 0 21px 17px}
+#elderEvents li:last-child{padding-bottom:2px}
+#elderEvents time{font-size:18px;color:#932d28;font-weight:850;display:block;margin-bottom:3px}
+#elderEvents strong{font-size:21px;display:block;line-height:1.4}
+#elderEvents p{font-size:18px;margin:6px 0 0;color:#50473f}
+.elder-note,.elder-info{padding:14px;background:#f8f0e3;color:#513d29;border-radius:9px}
+.elder-note{margin-top:18px!important}
+.elder-info p{white-space:pre-wrap;overflow-wrap:anywhere}
+.elder-info button:disabled{opacity:.55;cursor:default}
+.elder-emphasis{font-weight:750;color:#782623}
+.elder-link{display:inline-block;padding:8px 0;font-weight:750;text-decoration:underline}
+.elder-panel label{font-size:17px;font-weight:700;display:block}
+.elder-panel textarea{width:100%;padding:11px;margin:6px 0 15px;min-height:100px;font-size:18px;border:1px solid #b8a898;border-radius:8px;resize:vertical}
+.elder-emergency{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:4px 0 15px}
+.elder-emergency a{display:block;text-align:center;background:#fff2ed;color:#8f2b28;border:1px solid #e2b8ae;border-radius:9px;padding:11px 3px}
+.elder-emergency strong{display:block;font-size:26px;line-height:1.2}
+.elder-wide{width:100%;margin-bottom:12px}
+.elder-back{display:block;text-align:center;min-height:48px;padding:12px;font-weight:700}
+.install-dialog{border:1px solid #d4c0a7;border-radius:15px;padding:24px;max-width:min(92vw,460px);color:var(--ink);background:#fffdf9;font-size:18px;box-shadow:0 10px 40px #1e18194d}
+.install-dialog::backdrop{background:#201a17a0}
+.install-dialog h2{font-size:25px;margin:0 0 8px}
+.install-dialog p{margin:10px 0}
+.install-dialog .mode-switch{width:100%;min-height:48px;margin-top:14px}
+@media(max-width:950px){.topbar{flex-wrap:wrap;gap:8px;padding:10px 16px}.topbar nav{gap:18px;order:3;width:100%;overflow:auto}.app-actions{margin-left:auto}}
+@media(max-width:600px){.topbar .brand{font-size:17px}.topbar .seal{width:39px;height:39px;font-size:18px}.topbar .brand small{font-size:10px}.app-actions{gap:5px}.app-actions button{font-size:13px;min-height:44px;padding:7px 9px}.app-actions .print{display:none}.elder-panel{padding:18px}.elder-today{padding:20px 15px}.elder-header{gap:5px}.elder-brand{font-size:19px}.elder-quiet{padding:8px 10px;font-size:16px}.elder-shortcuts a{font-size:17px}}
+@media(max-width:360px){.elder-shell{padding:12px 10px 25px}.elder-shortcuts{grid-template-columns:repeat(2,minmax(0,1fr))}.elder-date-nav button{font-size:15px}.topbar{justify-content:center}.app-actions{margin-left:0}}
+@media print{.app-status,.app-actions,.elder-status-row,.elder-header button,.elder-shortcuts,.elder-date-nav,.elder-today select,.elder-today label,.elder-panel button,.elder-back{display:none!important}.elder-panel{break-inside:avoid}.elder-today{background:white;color:black}.elder-today h1,.elder-today h2,.elder-today p,.elder-date-label{color:black}}
