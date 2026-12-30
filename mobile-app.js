@@ -4,7 +4,7 @@
  const $=id=>document.getElementById(id);
  const mk=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e};
  const categories={winter:"冬装采购",transport:"交通",food:"餐饮",hotel:"住宿",shopping:"购物",tickets:"景点门票",other:"其他"};
- const navIcons={home:'<path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/>',itinerary:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 10h18M7 14h3m4 0h3m-10 4h3"/>',explore:'<circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5z"/>',prepare:'<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V2h6v2M8 10l1 1 2-2m2 1h3m-8 6 1 1 2-2m2 1h3"/>',wallet:'<rect x="3" y="5" width="18" height="15" rx="2"/><path d="M3 8V5l15-3v3m3 7h-6a2 2 0 0 0 0 4h6"/>',profile:'<circle cx="12" cy="7" r="4"/><path d="M4 21v-2a8 8 0 0 1 16 0v2"/>',};
+ const navIcons={home:'<path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/>',itinerary:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 10h18M7 14h3m4 0h3m-10 4h3"/>',transport:'<path d="M17 19H7m-3-5V7a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v7M4 14h16v3H4zM7 10h10M7 17v3m10-3v3"/>',prepare:'<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V2h6v2M8 10l1 1 2-2m2 1h3m-8 6 1 1 2-2m2 1h3"/>',wallet:'<rect x="3" y="5" width="18" height="15" rx="2"/><path d="M3 8V5l15-3v3m3 7h-6a2 2 0 0 0 0 4h6"/>',profile:'<circle cx="12" cy="7" r="4"/><path d="M4 21v-2a8 8 0 0 1 16 0v2"/>',};
  const nav=mk("nav","app-tabbar");nav.setAttribute("aria-label","App 底部导航");document.body.append(nav);
  const content=document.querySelector("#top .content");
  const ledger=mk("section","app-page");ledger.id="personalLedger";ledger.hidden=true;ledger.setAttribute("aria-labelledby","ledgerTitle");
@@ -29,7 +29,7 @@
  function status(msg,error=false){$("ledgerStatus").textContent=msg;$("ledgerStatus").classList.toggle("error",error)}
  function setTab(tab){currentTab=tab;document.body.dataset.appTab=tab;renderNav()}
  function renderNav(){
-   const items=[["home","首页"],["itinerary","行程"],["explore","探索"],admin?["wallet","账本"]:["prepare","准备"],["profile","我的"]];
+   const items=[["home","首页"],["itinerary","行程"],["transport","交通"],admin?["wallet","账本"]:["prepare","准备"],["profile","我的"]];
    nav.replaceChildren(...items.map(([id,label])=>{const b=mk("button",id===currentTab?"active":"");b.type="button";b.dataset.appTab=id;b.setAttribute("aria-current",id===currentTab?"page":"false");b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true">'+navIcons[id]+'</svg>';b.append(mk("span","",label));b.addEventListener("click",()=>navigate(id));return b}));
  }
  function clearSensitive(){generation++;ready=false;loading=false;rows=[];settings=null;editing=null;
@@ -48,10 +48,10 @@
     else{profile.hidden=false;renderAccount()}
     window.scrollTo({top:0,behavior:"instant"});return;
   }
-  closePrivate();const page={home:"home",itinerary:"itinerary",explore:"attractions",prepare:"prepare",budget:"budget"}[tab]||"home";
-  api.showPage(page,false);setTab(tab==="budget"?"explore":tab);window.scrollTo({top:0,behavior:"instant"});
+  closePrivate();const page={home:"home",itinerary:"itinerary",transport:"flights",prepare:"prepare",budget:"budget"}[tab]||"home";
+  api.showPage(page,false);setTab(tab);window.scrollTo({top:0,behavior:"instant"});
  }
- document.addEventListener("trip:page",e=>{closePrivate();const p=e.detail;setTab(p==="home"?"home":p==="itinerary"?"itinerary":p==="prepare"?"prepare":"explore")});
+ document.addEventListener("trip:page",e=>{closePrivate();const p=e.detail;setTab(p==="home"?"home":p==="itinerary"?"itinerary":p==="prepare"?"prepare":p==="flights"?"transport":p)});
  document.addEventListener("trip:mode",()=>{closePrivate();setTab("home");if(document.body.dataset.mode==="full")api.showPage("home",false)});
  function renderAccount(){const mode=api.getAccount();$("appAccountLabel").textContent=mode==="admin"?"管理员账户":mode==="family"?"家庭成员 · 只读":"公开预览 · 尚未登录";$("appPersonalWallet").hidden=!admin;}
  document.addEventListener("trip:account",()=>{const next=api.getAdmin();if(next!==admin){admin=next;if(!admin){clearSensitive();if(currentTab==="wallet")navigate("profile")}renderNav()}renderAccount()});
