@@ -58,6 +58,7 @@
     if(credential?.kind==="admin"&&!snapshot)$("familyJoinArea").hidden=false;
     if(credential?.kind==="family")$("familyMemberInfo").textContent=snapshot?
       (snapshot.device_label||"家庭成员")+" · 资料版本 "+snapshot.revision+" · 更新 "+shortTime(snapshot.updated_at):"等待首次联网同步。";
+    document.dispatchEvent(new Event("trip:account"));
     $("familyDialogTitle").textContent=credential?.kind==="admin"?"管理员后台":"家庭共享";
     $("familyDialogSubtitle").textContent=credential?"私人家庭资料 · 仅已授权设备可读":"专属行程 · 安全同步";
   }
@@ -234,7 +235,7 @@
     const overview=$('itinerary').querySelector('.section-head p');if(overview)overview.textContent='上海部分自主安排；西安按旅行社提供的景点顺序暂排，具体时间以最终确认为准。';
     showHubPage('home');
   }
-  function showHubPage(page,scroll=false){hubPage=page;for(const b of document.querySelectorAll('[data-hub-page]')){const active=b.dataset.hubPage===page;b.classList.toggle('active',active);b.setAttribute('aria-pressed',String(active))}const show={itinerary:'itinerary',flights:'transport',prepare:'prepare',budget:'budget'};for(const id of ['itinerary','transport','prepare','budget'])$(id).classList.toggle('hub-hidden',show[page]!==id);renderHubRead();if(scroll)$('tripDirectory').scrollIntoView({behavior:'smooth',block:'start'})}
+  function showHubPage(page,scroll=false){hubPage=page;for(const b of document.querySelectorAll('[data-hub-page]')){const active=b.dataset.hubPage===page;b.classList.toggle('active',active);b.setAttribute('aria-pressed',String(active))}const show={itinerary:'itinerary',flights:'transport',prepare:'prepare',budget:'budget'};for(const id of ['itinerary','transport','prepare','budget'])$(id).classList.toggle('hub-hidden',show[page]!==id);renderHubRead();document.dispatchEvent(new CustomEvent("trip:page",{detail:page}));if(scroll)$('tripDirectory').scrollIntoView({behavior:'smooth',block:'start'})}
   function renderHubRead(){const p=$('hubReadPanel');if(!p)return;p.replaceChildren();const catalog=hubPublic(),connected=!!snapshot;
     if(hubPage==='home'){p.append(node('h2','','旅行首页'));const g=node('div','hub-grid');g.append(hubCard('旅行安排',connected?'家庭资料版本 '+snapshot.revision+' · 2月7日至13日。查看每日行程及各类正式资料。':'公开样板 · 加入家庭后查看正式资料。',connected),hubCard('酒店与交通',connected?(snapshot.data.hotel||'酒店资料待确认'):'酒店、专车及航班详情在家庭共享中更新。',false),hubCard('重要提醒',connected?(snapshot.data.notice||'暂无新通知'):'出行前确认旅行社及航班资料。',false));p.append(g);const b=hubButton('查看每日行程',()=>showHubPage('itinerary',true),'family-primary');p.append(b)}else{
       p.append(node('h2','',hubCategories[hubPage]||'旅行资料'));const g=node('div','hub-grid');const records=catalog.filter(x=>x.category===hubPage);for(const r of records)g.append(hubCard(r.title,r.detail));
@@ -370,5 +371,28 @@
     status(snapshot?"使用上次保存资料 · 正在检查更新":"正在连接家庭资料…");
     sync();
   }else status(configured?"公开预览 · 加入家庭即可同步":"公开预览 · 共享服务待连接");
+  // The ledger uses the existing verified administrator session, never a family invitation.
+  async function ledgerFetch(table, method="GET", query="", body) {
+    if (!["personal_budget_settings","personal_budget_items"].includes(table)) throw new Error("Invalid ledger endpoint");
+    if (credential?.kind!=="admin" || !snapshot) throw new Error("请先登录管理员并联网同步。");
+    const identity=credential.user_id;
+    async function run(token){
+      const controller=new AbortController(), timer=setTimeout(()=>controller.abort(),15000);
+      try {
+        const res=await fetch(project+"/rest/v1/"+table+query,{method,cache:"no-store",credentials:"omit",
+          headers:{apikey:key,Authorization:"Bearer "+token,"Content-Type":"application/json",Prefer:"return=representation"},
+          ...(body===undefined?{}:{body:JSON.stringify(body)}),signal:controller.signal});
+        let result=null;try{result=await res.json()}catch{}
+        if(!res.ok)throw new APIError("账本暂时无法访问，请检查登录或网络。",res.status,result?.code);
+        if(credential?.kind!=="admin"||credential.user_id!==identity)throw new Error("登录会话已改变");
+        return result;
+      }finally{clearTimeout(timer)}
+    }
+    try{return await run(await adminAccess())}
+    catch(error){if(error.status===401&&credential?.kind==="admin"&&credential.user_id===identity)return run(await adminAccess(true));throw error}
+  }
+  window.TripApp=Object.freeze({showPage:showHubPage,openAccount:openDialog,
+    getAdmin:()=>credential?.kind==="admin"&&!!snapshot,
+    getAccount:()=>credential?.kind||"guest",ledgerFetch});
   renderSection();
 })();

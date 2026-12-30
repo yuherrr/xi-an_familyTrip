@@ -18,6 +18,7 @@
     full.hidden=mode==="elder";
     if (persist) write("mode",mode);
     if (mode==="elder") { renderDay(); }
+    document.dispatchEvent(new CustomEvent("trip:mode",{detail:mode}));
     if (persist) { if(!location.hash.startsWith("#join="))history.replaceState(null,"",location.pathname+location.search); window.scrollTo(0,0); }
   }
   const travelText = [
@@ -74,7 +75,7 @@
   $("elderContact").addEventListener("input",()=>{if(!$("elderContact").readOnly)write("elderContact",$("elderContact").value)});
   selectedDay=todayIndex().index;
   // A phone or freshly installed standalone app defaults to the simplified mode.
-  setMode(savedMode==="full"||savedMode==="elder"?savedMode:(standalone()||matchMedia("(max-width: 700px)").matches?"elder":"full"),false);
+  setMode(savedMode==="full"||savedMode==="elder"?savedMode:"full",false);
   let previousDate=Object.values(dateToday()).join("-");
   function syncDate() { const currentDate=Object.values(dateToday()).join("-");if(currentDate!==previousDate){previousDate=currentDate;pick(todayIndex().index)} }
   window.addEventListener("pageshow",syncDate);document.addEventListener("visibilitychange",()=>{if(!document.hidden)syncDate()});
