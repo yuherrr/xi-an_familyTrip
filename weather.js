@@ -45,18 +45,18 @@
  }
  const attribution=()=>{const p=el("p","wx-status");const a=el("a","","Open-Meteo");a.href="https://open-meteo.com/";a.target="_blank";a.rel="noopener";p.append("数据来源：",a);return p};
  function refreshButton(){const b=el("button","wx-refresh",busy?"更新中…":"刷新天气");b.type="button";b.disabled=busy;b.addEventListener("click",()=>refresh(true));return b}
- function dayCard(key,date){
+ function dayCard(key,date,elder=false){
    const n=el("article","wx-day"),row=daily(key,date);
    const usable=row&&date>=today()&&numeric(row.temperature_2m_min)&&numeric(row.temperature_2m_max);
-   n.append(el("h4","",names[key]+" · "+dayLabel(date)));
+   n.append(el("h4","",names[key]+" · "+dayLabel(date)));const addAdvice=row=>{const p=el("p","wx-advice",advice(row,key));if(elder)n.append(p);else{const fold=el("details","wx-extra info-fold");fold.append(el("summary","","穿衣建议"),p);n.append(fold)}};
    if(!usable){
-     n.append(el("p","wx-sub",date<today()?"此日期已过去，暂无历史实况。":key==="xian"?"尚无该日预报 · 西安2月气候参考约 -2°C / 7°C（非实时预报）":"尚无该日预报，临近出发自动显示。"),el("p","wx-advice",advice(null,key)));return n;
+     n.append(el("p","wx-sub",date<today()?"此日期已过去，暂无历史实况。":key==="xian"?"尚无该日预报 · 西安2月气候参考约 -2°C / 7°C（非实时预报）":"尚无该日预报，临近出发自动显示。"));addAdvice(null);return n;
    }
    const [label,symbol]=condition(row.weather_code),main=el("div","wx-main"),left=el("div");
    left.append(el("div","wx-temp",range(row.temperature_2m_min,row.temperature_2m_max)),el("div","wx-sub","最低 / 最高 · "+label));main.append(left,el("div","wx-symbol",symbol));n.append(main);
-   const metrics=el("div","wx-metrics");metrics.append(metric("降水概率",fmt(row.precipitation_probability_max,"%")),metric("最低体感",fmt(row.apparent_temperature_min,"°C")),metric("最大风速",fmt(row.wind_speed_10m_max," km/h")));n.append(metrics,el("p","wx-advice",advice(row,key)),el("div","wx-status",status()));return n;
+   const metrics=el("div","wx-metrics");metrics.append(metric("降水概率",fmt(row.precipitation_probability_max,"%")),metric("最低体感",fmt(row.apparent_temperature_min,"°C")),metric("最大风速",fmt(row.wind_speed_10m_max," km/h")));n.append(metrics);addAdvice(row);n.append(el("div","wx-status",status()));return n;
  }
- function groupFor(d){const g=el("div","wx-day-group");for(const key of citiesForDay(d))g.append(dayCard(key,tripDate(d)));return g}
+ function groupFor(d,elder=false){const g=el("div","wx-day-group");for(const key of citiesForDay(d))g.append(dayCard(key,tripDate(d),elder));return g}
  function renderHome(){
    const root=$("weatherHome");if(!root)return;root.replaceChildren();
    const head=el("div","wx-head"),select=el("select");select.setAttribute("aria-label","选择天气城市");
@@ -66,12 +66,12 @@
    if(current&&numeric(current.temperature_2m)){
       const [label,symbol]=condition(current.weather_code),main=el("div","wx-main"),left=el("div");
       left.append(el("div","wx-temp",fmt(current.temperature_2m,"°C")),el("div","wx-sub",names[city]+" · "+label+" · "+current.time.replace("T"," ")+"（当地时间）"));main.append(left,el("div","wx-symbol",symbol));root.append(main);
-      const metrics=el("div","wx-metrics");metrics.append(metric("体感",fmt(current.apparent_temperature,"°C")),metric("湿度",fmt(current.relative_humidity_2m,"%")),metric("风速",fmt(current.wind_speed_10m," km/h")));root.append(metrics,el("p","wx-advice",advice(row,city)));
+      const metrics=el("div","wx-metrics");metrics.append(metric("体感",fmt(current.apparent_temperature,"°C")),metric("湿度",fmt(current.relative_humidity_2m,"%")),metric("风速",fmt(current.wind_speed_10m," km/h")));root.append(metrics);const detail=el("details","wx-extra info-fold");detail.append(el("summary","","穿衣建议"),el("p","wx-advice",advice(row,city)));root.append(detail);
       const list=data.cities[city].daily.filter(x=>x.date>=today()).slice(0,5);
       if(list.length){root.append(el("h3","wx-strip-head","未来天气"));const strip=el("div","wx-strip");for(const d of list){const item=el("div","wx-mini"),[name,symbol]=condition(d.weather_code);item.append(el("span","",d.date.slice(5).replace("-","/")),el("span","wx-symbol",symbol),el("strong","",range(d.temperature_2m_min,d.temperature_2m_max)),el("span","wx-sub",name));strip.append(item)}root.append(strip)}
    }else root.append(el("p","wx-sub",city==="xian"?"实时天气未取得。西安2月气候参考约 -2°C / 7°C（非实时预报）。":"实时天气暂不可用，联网后将自动更新。"));
    const tripAvailable=DAYS.filter(d=>citiesForDay(d.d).some(k=>daily(k,tripDate(d.d))&&tripDate(d.d)>=today())).length;
-   root.append(el("p","wx-sub",tripAvailable?"旅行日期已有 "+tripAvailable+" 天进入预报范围，请在每日行程查看。":"旅行日期尚未进入预报范围，将于出发前约两周陆续显示。"));
+   root.append(el("p","wx-sub wx-trip-status",tripAvailable?"旅行预报已覆盖 "+tripAvailable+" 天":"旅行预报将在出发前约两周显示"));
    const meta=el("div","wx-meta");meta.append(el("span","wx-status",status()),refreshButton());root.append(meta,attribution());
  }
  function renderDaysWeather(){
@@ -79,7 +79,7 @@
  }
  function renderElder(){
    const target=$("elderWeatherLive");if(!target)return;
-   const day=DAYS[Number($("elderDaySelect").value)]||DAYS[0];target.replaceChildren(groupFor(day.d),refreshButton(),attribution());
+   const day=DAYS[Number($("elderDaySelect").value)]||DAYS[0];target.replaceChildren(groupFor(day.d,true),refreshButton(),attribution());
    $("elderWeather").hidden=true;$("elderClothing").hidden=true;$("elderWeatherHint").hidden=true;
  }
  function render(){renderHome();renderDaysWeather();renderElder()}

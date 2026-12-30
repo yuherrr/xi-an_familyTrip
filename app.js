@@ -66,22 +66,30 @@ const write=(key,value)=>{try{localStorage.setItem("changan2027-demo:"+key,JSON.
 const esc=s=>String(s).replace(/[&<>"']/g,x=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[x]));
 let toastTimer;
 function toast(msg){$("toast").textContent=msg;$("toast").classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>$("toast").classList.remove("show"),2000)}
-function renderDays(){
- const expanded=new Set([...document.querySelectorAll(".day-card[open]")].map(d=>d.id));
- $("dayTabs").innerHTML=DAYS.map((d,i)=>'<button class="day-tab'+(i===0?' active':'')+'" data-day="'+i+'"><b>'+esc(d.d)+'日</b><small>'+esc(d.week)+' · '+esc(d.lunar)+'</small><div style="font-size:12px;margin-top:5px">'+esc(d.tag)+'</div></button>').join("");
- $("days").innerHTML=DAYS.map((d,i)=>'<details class="day-card" id="day-'+i+'" '+((expanded.size?expanded.has("day-"+i):i===0)?"open":"")+'><summary><div class="date-box"><small>2月</small><b>'+esc(d.d)+'</b><small>'+esc(d.week)+'</small></div><div class="day-title"><span class="badge">'+esc(d.tag)+'</span><h3>'+esc(d.title)+'</h3><p>'+esc(d.summary)+'</p></div><span class="chev" aria-hidden="true">+</span></summary><div class="day-content"><ul class="timeline">'+d.events.map(e=>'<li><time>'+esc(e[0])+'</time><section><h4>'+esc(e[1])+'</h4><p>'+esc(e[2])+'</p></section></li>').join("")+'</ul><div class="meals"><span>用餐：'+esc(d.meal)+'</span><span>住宿：'+esc(d.stay)+'</span></div><div class="day-note">'+esc(d.note)+'</div></div></details>').join("");
- document.querySelectorAll(".day-tab").forEach(b=>b.addEventListener("click",()=>{const target=$("day-"+b.dataset.day);document.querySelectorAll(".day-tab").forEach(x=>x.classList.toggle("active",x===b));document.querySelectorAll(".day-card").forEach(x=>{x.open=x===target});target.scrollIntoView({behavior:"smooth",block:"start"});$("expandAll").textContent="展开全部"}));
- $("expandAll").onclick=()=>{const items=[...document.querySelectorAll(".day-card")],open=items.every(x=>x.open);items.forEach(x=>x.open=!open);$("expandAll").textContent=open?"展开全部":"收起全部"};
+const localTripDate=new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Shanghai",year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(new Date()).reduce((x,p)=>(x[p.type]=p.value,x),{});
+let selectedDayIndex=localTripDate.year==="2027"&&localTripDate.month==="02"?Math.max(0,DAYS.findIndex(d=>d.d===localTripDate.day)):0,showAllDays=false;
+function selectDayView(){
+ document.querySelectorAll(".day-tab").forEach((b,i)=>{b.classList.toggle("active",i===selectedDayIndex);b.setAttribute("aria-pressed",String(i===selectedDayIndex))});
+ document.querySelectorAll(".day-card").forEach((d,i)=>{d.hidden=!showAllDays&&i!==selectedDayIndex});
+ $("expandAll").textContent=showAllDays?"仅看所选日期":"查看全部日期";
 }
+function renderDays(){
+ $("dayTabs").innerHTML=DAYS.map((d,i)=>'<button class="day-tab" data-day="'+i+'"><small>'+esc(d.week)+'</small><b>'+esc(d.d)+'日</b></button>').join("");
+ $("days").innerHTML=DAYS.map((d,i)=>'<article class="day-card" id="day-'+i+'"><header class="day-header"><div class="day-title"><span class="badge">'+esc(d.tag)+' · 2月'+esc(d.d)+'日</span><h3>'+esc(d.title)+'</h3></div></header><div class="day-content"><ul class="timeline">'+d.events.map(e=>'<li><time>'+esc(e[0])+'</time><section><details class="event-fold"><summary>'+esc(e[1])+'</summary><p>'+esc(e[2])+'</p></details></section></li>').join("")+'</ul><div class="meals"><span>用餐：'+esc(d.meal)+'</span><span>住宿：'+esc(d.stay)+'</span></div><details class="day-note info-fold"><summary>注意事项</summary><p>'+esc(d.note)+'</p></details></div></article>').join("");
+ document.querySelectorAll(".day-tab").forEach(b=>b.addEventListener("click",()=>{selectedDayIndex=Number(b.dataset.day);showAllDays=false;selectDayView()}));
+ $("expandAll").onclick=()=>{showAllDays=!showAllDays;selectDayView()};
+ selectDayView();
+}
+
 renderDays();
 $("printApp").addEventListener("click",()=>window.print());
 const daysUntil=Math.ceil((new Date("2027-02-07T00:05:00+08:00").getTime()-Date.now())/86400000);$("countdown").textContent=daysUntil>0?daysUntil+" 天":daysUntil>=-6?"旅程中":"旅行结束";
 let packed=read("packed",{});if(!packed||typeof packed!=="object")packed={};
 function renderChecklist(){
- $("checklist").innerHTML=checklistGroups.map((g,i)=>'<div class="check-group"><h3>'+g.name+'</h3>'+g.items.map((item,j)=>{const key=i+"-"+j;return '<label><input type="checkbox" data-key="'+key+'" '+(packed[key]?"checked":"")+'><span>'+item+'</span></label>'}).join("")+'</div>').join("");
+ $("checklist").innerHTML=checklistGroups.map((g,i)=>'<details class="check-group info-fold"><summary><span>'+esc(g.name)+'</span><small data-check-count="' + i + '"></small></summary>'+g.items.map((item,j)=>{const key=i+"-"+j;return '<label><input type="checkbox" data-key="'+key+'" '+(packed[key]?"checked":"")+'><span>'+item+'</span></label>'}).join("")+'</details>').join("");
  document.querySelectorAll("#checklist input").forEach(c=>c.addEventListener("change",()=>{packed[c.dataset.key]=c.checked;write("packed",packed);updateProgress()}));updateProgress();
 }
-function updateProgress(){const checks=[...document.querySelectorAll("#checklist input")],done=checks.filter(x=>x.checked).length,total=checks.length;$("progressText").textContent=done+"/"+total+" 已完成";$("progressBar").style.width=(100*done/total)+"%"}
+function updateProgress(){const checks=[...document.querySelectorAll("#checklist input")],done=checks.filter(x=>x.checked).length,total=checks.length;$("progressText").textContent=done+"/"+total+" 已完成";$("progressBar").style.width=(100*done/total)+"%";document.querySelectorAll("[data-check-count]").forEach(n=>{const all=[...n.closest(".check-group").querySelectorAll("input")];n.textContent=all.filter(x=>x.checked).length+"/"+all.length})}
 $("resetChecks").addEventListener("click",()=>{if(confirm("确定清除本设备记录的勾选进度吗？")){packed={};write("packed",packed);renderChecklist()}});
 renderChecklist();
 const defaults=[{name:"往返机票",currency:"MYR",amount:0},{name:"旅行社团费",currency:"MYR",amount:0},{name:"额外住宿",currency:"CNY",amount:0},{name:"上海滴滴及寄存",currency:"CNY",amount:0},{name:"自理餐饮",currency:"CNY",amount:0},{name:"景点/演出（未含部分）",currency:"CNY",amount:0},{name:"购物及其他",currency:"CNY",amount:0}];
@@ -98,5 +106,5 @@ renderBudget();
 for(const key of ["hotel","notes"]){$(key).value=read(key,"");$(key).addEventListener("input",()=>{const success=write(key,$(key).value);$("saveStatus").textContent=success?"已保存到本设备":"浏览器未能保存，请手动记录"})}
 $("copyHotel").addEventListener("click",async()=>{const v=$("hotel").value.trim();if(!v){toast("请先填写酒店信息");$("hotel").focus();return}try{await navigator.clipboard.writeText(v);toast("已复制酒店信息")}catch{$("hotel").select();toast("已选中文字，请手动复制")}});
 let priorPrint=[];
-window.addEventListener("beforeprint",()=>{priorPrint=[...document.querySelectorAll(".day-card")].map(d=>d.open);document.querySelectorAll(".day-card").forEach(d=>d.open=true)});
-window.addEventListener("afterprint",()=>{document.querySelectorAll(".day-card").forEach((d,i)=>d.open=priorPrint[i]??d.open)});
+window.addEventListener("beforeprint",()=>{priorPrint=[...document.querySelectorAll("#top details,#days .day-card")].map(d=>[d,d.open,d.hidden]);document.querySelectorAll("#top details,#days .day-card").forEach(d=>{d.open=true;d.hidden=false})});
+window.addEventListener("afterprint",()=>{for(const [d,open,hidden] of priorPrint){d.open=open;d.hidden=hidden}});

@@ -41,7 +41,7 @@
     $("nextDay").disabled=selectedDay===DAYS.length-1;
     $("elderEvents").replaceChildren(...day.events.map(([time,title,desc])=>{
       const li=document.createElement("li"), t=document.createElement("time"), h=document.createElement("strong"), p=document.createElement("p");
-      t.textContent=time;h.textContent=title;p.textContent=desc;li.append(t,h,p);return li;
+      t.textContent=time;const detail=document.createElement("details"),summary=document.createElement("summary");summary.textContent=title;p.textContent=desc;detail.className="elder-event-fold";detail.append(summary,p);li.append(t,detail);return li;
     }));
     $("elderNote").textContent=day.note;
     $("elderMeal").textContent=day.meal;
@@ -60,6 +60,7 @@
   function renderOptions(){
     $("elderDaySelect").replaceChildren(...DAYS.map((day,i)=>{const opt=document.createElement("option");opt.value=i;opt.textContent="2月"+Number(day.d)+"日 · "+day.tag;return opt}));
   }
+  document.querySelectorAll(".elder-shortcuts a").forEach(a=>a.addEventListener("click",()=>{const fold=document.getElementById("fold-"+a.hash.slice(1));if(fold)fold.open=true}));
   renderOptions();
   document.addEventListener("trip:data",()=>{renderOptions();renderDay()});
   $("elderDaySelect").addEventListener("change",e=>pick(Number(e.target.value)));

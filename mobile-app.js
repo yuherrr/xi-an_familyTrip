@@ -12,8 +12,10 @@
  content.append(ledger);
  for(const [value,label] of Object.entries(categories)){$("ledgerFilter").append(new Option(label,value))}
  const profile=mk("section","app-page");profile.id="appProfile";profile.hidden=true;
- profile.innerHTML='<div class="app-page-head"><div><h2>我的旅行</h2><small id="appAccountLabel"></small></div></div><div class="ledger-panel app-profile-actions"><button class="ledger-btn" id="appAccount">家庭共享 / 管理后台</button><button class="ledger-btn secondary" id="appPersonalWallet" hidden>私人消费账本</button><button class="ledger-btn secondary" id="appPrepare">出发准备</button><button class="ledger-btn secondary" id="appFamilyBudget">家庭费用估算</button><button class="ledger-btn secondary" id="appElder">切换长辈模式</button><button class="ledger-btn secondary" id="appInstall">安装到手机桌面</button></div>';
+ profile.innerHTML='<div class="app-page-head"><div><h2>我的旅行</h2><small id="appAccountLabel"></small></div></div><div class="profile-group"><h3>家庭与资料</h3><div id="profileStatus"></div><button class="profile-row" id="appAccount"><span>家庭共享 / 管理后台</span><span aria-hidden="true">›</span></button><button class="profile-row" id="appHub" hidden><span>资料收集中心</span><span aria-hidden="true">›</span></button><button class="profile-row" id="appPersonalWallet" hidden><span>私人消费账本</span><span aria-hidden="true">›</span></button><button class="profile-row" id="appFamilyBudget"><span>家庭预算</span><span aria-hidden="true">›</span></button></div><div class="profile-group"><h3>设置与帮助</h3><button class="profile-row" id="appContacts"><span>紧急联系</span><span aria-hidden="true">›</span></button><button class="profile-row" id="appElder"><span>切换长辈模式</span><span aria-hidden="true">›</span></button><button class="profile-row" id="appInstall"><span>安装到手机桌面</span><span aria-hidden="true">›</span></button><button class="profile-row" id="appPrint"><span>打印行程</span><span aria-hidden="true">›</span></button></div>';
+
  content.append(profile);
+ $('profileStatus').append($('fullFamilyBanner'),$('fullStatus'));profile.append(document.querySelector('#top .sources'));
  const modal=mk("dialog","ledger-modal");modal.id="ledgerEdit";
  modal.innerHTML='<form id="ledgerForm"><h3 id="ledgerEditTitle">添加消费</h3><label>项目名称<input id="ledgerName" maxlength="160" required placeholder="例如：保暖袜"></label><div class="ledger-form-row"><label>类别<select id="ledgerCategory"></select></label><label>币种<select id="ledgerCurrency"><option value="MYR">马币 MYR</option><option value="CNY">人民币 CNY</option></select></label></div><div class="ledger-form-row"><label>预计金额<input id="ledgerPlanned" type="number" inputmode="decimal" min="0" max="9999999999" step="0.01" required value="0"></label><label>实付金额（未买留空）<input id="ledgerActual" type="number" inputmode="decimal" min="0" max="9999999999" step="0.01" placeholder="未付款"></label></div><label>付款日期（可选）<input id="ledgerDate" type="date"></label><label>备注<textarea id="ledgerNote" maxlength="1000" rows="2"></textarea></label><p id="ledgerFormStatus" class="ledger-status" role="status"></p><div class="ledger-actions"><button class="ledger-btn secondary" id="ledgerCancel" type="button">取消</button><button class="ledger-btn danger" id="ledgerDelete" type="button" hidden>删除</button><button class="ledger-btn" id="ledgerSave" type="submit">保存</button></div></form>';
  document.body.append(modal);
@@ -29,8 +31,8 @@
  function status(msg,error=false){$("ledgerStatus").textContent=msg;$("ledgerStatus").classList.toggle("error",error)}
  function setTab(tab){currentTab=tab;document.body.dataset.appTab=tab;renderNav()}
  function renderNav(){
-   const items=[["home","首页"],["itinerary","行程"],["transport","交通"],admin?["wallet","账本"]:["prepare","准备"],["profile","我的"]];
-   nav.replaceChildren(...items.map(([id,label])=>{const b=mk("button",id===currentTab?"active":"");b.type="button";b.dataset.appTab=id;b.setAttribute("aria-current",id===currentTab?"page":"false");b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true">'+navIcons[id]+'</svg>';b.append(mk("span","",label));b.addEventListener("click",()=>navigate(id));return b}));
+   const items=[["home","首页"],["itinerary","行程"],["transport","交通"],["prepare","准备"],["profile","我的"]];
+   nav.replaceChildren(...items.map(([id,label])=>{const b=mk("button",(id===currentTab||(id==="profile"&&["budget","contacts","wallet"].includes(currentTab)))?"active":"");b.type="button";b.dataset.appTab=id;b.setAttribute("aria-current",(id===currentTab||(id==="profile"&&["budget","contacts","wallet"].includes(currentTab)))?"page":"false");b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true">'+navIcons[id]+'</svg>';b.append(mk("span","",label));b.addEventListener("click",()=>navigate(id));return b}));
  }
  function clearSensitive(){generation++;ready=false;loading=false;rows=[];settings=null;editing=null;
   if(modal.open)modal.close();if(settingsDialog.open)settingsDialog.close();$("ledgerForm").reset();$("ledgerSettingsForm").reset();$("ledgerRows").replaceChildren();$("ledgerDashboard").replaceChildren();$("ledgerStatus").textContent="";$("ledgerFormStatus").textContent="";$("ledgerSettingsStatus").textContent="";$("ledgerEditTitle").textContent="添加消费";$("ledgerAdd").disabled=true;$("ledgerSettings").disabled=true;}
@@ -48,15 +50,16 @@
     else{profile.hidden=false;renderAccount()}
     window.scrollTo({top:0,behavior:"instant"});return;
   }
-  closePrivate();const page={home:"home",itinerary:"itinerary",transport:"flights",prepare:"prepare",budget:"budget"}[tab]||"home";
+  closePrivate();const page={home:"home",itinerary:"itinerary",transport:"flights",prepare:"prepare",budget:"budget",contacts:"contacts"}[tab]||"home";
   api.showPage(page,false);setTab(tab);window.scrollTo({top:0,behavior:"instant"});
  }
  document.addEventListener("trip:page",e=>{closePrivate();const p=e.detail;setTab(p==="home"?"home":p==="itinerary"?"itinerary":p==="prepare"?"prepare":p==="flights"?"transport":p)});
  document.addEventListener("trip:mode",()=>{closePrivate();setTab("home");if(document.body.dataset.mode==="full")api.showPage("home",false)});
- function renderAccount(){const mode=api.getAccount();$("appAccountLabel").textContent=mode==="admin"?"管理员账户":mode==="family"?"家庭成员 · 只读":"公开预览 · 尚未登录";$("appPersonalWallet").hidden=!admin;}
+ function renderAccount(){const mode=api.getAccount();$("appAccountLabel").textContent=mode==="admin"?"管理员账户":mode==="family"?"家庭成员 · 只读":"公开预览 · 尚未登录";$("appPersonalWallet").hidden=!admin;$("appHub").hidden=!admin;$("homeWallet").hidden=!admin;}
  document.addEventListener("trip:account",()=>{const next=api.getAdmin();if(next!==admin){admin=next;if(!admin){clearSensitive();if(currentTab==="wallet")navigate("profile")}renderNav()}renderAccount()});
  $("appAccount").onclick=()=>api.openAccount();$("appPersonalWallet").onclick=()=>navigate("wallet");
- $("appPrepare").onclick=()=>navigate("prepare");$("appFamilyBudget").onclick=()=>navigate("budget");
+ $("appFamilyBudget").onclick=()=>navigate("budget");$("appContacts").onclick=()=>navigate("contacts");$("appHub").onclick=()=>api.openHub();$("appPrint").onclick=()=>{navigate("itinerary");$("printApp").click()};
+ document.querySelectorAll("[data-trip-go]").forEach(b=>b.addEventListener("click",e=>{e.preventDefault();const page=b.dataset.tripGo;if(page==="account")api.openAccount();else navigate(page)}));
  $("appElder").onclick=()=>{$("elderMode").click();window.scrollTo(0,0)};$("appInstall").onclick=()=>$("fullInstall").click();
  function metric(label,value,negative=false){const d=mk("div");d.append(mk("small","",label),mk("strong",negative?"ledger-negative":"",value));return d}
  function render(){

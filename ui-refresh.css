@@ -1,0 +1,123 @@
+/* A quieter, mobile-first travel dashboard. Existing data and controls are retained. */
+:root{--red:#8b352d;--red2:#702720;--ink:#252c2a;--muted:#69736d;--paper:#f3f5f1;--line:#dfe5de;--app-sage:#345d51;--app-ink:#25342d;--app-line:#dfe5de;--app-paper:#f3f5f1}
+body{background:var(--paper);font-family:Inter,"PingFang SC","Microsoft YaHei",system-ui,sans-serif;line-height:1.6;color:var(--ink)}
+html{scroll-padding-top:78px}
+.topbar{padding:10px max(18px,calc((100vw - 920px)/2));background:#fdfefc;gap:12px;flex-wrap:nowrap;min-height:66px;box-shadow:none;border-color:var(--line)}
+.topbar nav,.topbar .app-actions [data-family-open],.topbar #fullInstall,.topbar #printApp{display:none!important}
+.topbar .brand{font-size:18px;gap:9px;letter-spacing:-.3px}
+.topbar .brand img{border-radius:10px;object-fit:cover}
+.topbar .brand small{font-size:11px;letter-spacing:0;color:#6b756f;line-height:1.4;font-weight:500}
+.topbar #elderMode{border:1px solid #d4ded5;background:#fff;color:#345d51;padding:9px 13px;min-height:44px;border-radius:12px;font-size:13px}
+.content{max-width:920px;padding:20px 18px 30px}
+.hero{min-height:0;border-radius:20px;overflow:hidden;background-image:linear-gradient(90deg,#213d35ed 5%,#263f36c4 46%,#263b3550 100%),url("xi-an.png");background-position:center 45%;border:0}
+.hero-inner{min-height:0;padding:24px 25px;max-width:none}
+.hero h1{font-family:inherit;font-size:clamp(29px,5.5vw,42px);line-height:1.2;letter-spacing:-.5px;margin:10px 0 3px;color:#fff;text-shadow:none}
+.hero p{margin:0;font-size:14px;color:#f0f4ef;line-height:1.45}
+.hero .date-tag{background:none;border:0;border-radius:0;display:block;padding:0;font-size:12px;font-weight:600;letter-spacing:.5px;color:#e7ede6}
+.trip-count{display:flex;align-items:center;gap:12px;margin-top:21px}
+.trip-count small{color:#e2ede2;font-size:13px}
+.trip-count strong{color:white;font-size:25px;line-height:1.2;font-variant-numeric:tabular-nums}
+#homeActions{margin:23px 0 18px}
+#homeActions h2,.weather-home h2{font-family:inherit;font-size:18px;letter-spacing:0;color:var(--ink);line-height:1.35;margin:0 0 10px}
+.home-actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.home-actions button{background:white;border:1px solid var(--line);border-radius:15px;min-height:90px;padding:11px 8px;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:8px;color:#293c33;font-size:13px;font-weight:650;min-width:0}
+.home-actions button:hover{border-color:#87a291;background:#f8fcf8}
+.action-icon{display:grid;place-items:center;width:36px;height:36px;font-size:22px;line-height:1;border-radius:11px;background:#edf3ed;color:#345d51}
+body[data-app-tab]:not([data-app-tab="home"]) #homeActions{display:none}
+.weather-home{background:white;border:1px solid var(--line);margin:0;padding:17px;border-radius:18px;color:var(--ink)}
+.weather-home .wx-head h2{margin:0}.wx-head select{background:#f6f8f4;border-color:var(--line);font-size:14px;padding:7px 10px}
+.wx-main{padding:10px 0}.wx-temp{font-size:36px;color:#233d32}.wx-sub,.wx-status{color:#64736a;font-size:12px}
+.wx-metric{background:#f2f5f0;color:#596a60;border-radius:10px}.wx-metric strong{color:#26372f}
+.wx-strip{gap:5px}.wx-mini{border-color:var(--line);background:#fbfcfa}.wx-mini .wx-symbol{font-size:23px}
+.wx-strip-head{font-size:15px!important;color:#344b3d;margin:14px 0 0}
+.wx-advice{background:#f0f5ee;border-left-color:#5f826d;color:#324c3c;border-radius:0 8px 8px 0}
+.wx-trip-status{margin:12px 0 5px}.wx-meta{gap:6px}.wx-refresh{color:#345d51;border-color:#cedbd0}
+.weather-home>p.wx-status{margin:8px 0 0;font-size:11px}
+.section{padding-top:0;margin-top:4px}
+.section-head{margin-bottom:16px;align-items:center;gap:12px}
+.section-head h2,.app-page h2,.hub-directory h2{font-family:inherit;letter-spacing:-.5px;font-size:26px;line-height:1.25;margin:0;color:#24342d}
+.section-head p{font-size:13px;color:#67746a;margin:5px 0 0}
+.section-head .outline{font-size:13px;background:white;border-color:var(--line);border-radius:10px;padding:9px 12px;min-height:42px}
+.info-fold>summary,.elder-fold>summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:10px;cursor:pointer;font-weight:650;color:#293f33;min-height:42px}
+.info-fold>summary::-webkit-details-marker,.elder-fold>summary::-webkit-details-marker,.event-fold>summary::-webkit-details-marker,.elder-event-fold>summary::-webkit-details-marker{display:none}
+.info-fold>summary::after,.elder-fold>summary::after,.event-fold>summary::after,.elder-event-fold>summary::after{content:"＋";font-weight:500;color:#64786b;flex:none;font-size:18px}
+.info-fold[open]>summary::after,.elder-fold[open]>summary::after,.event-fold[open]>summary::after,.elder-event-fold[open]>summary::after{content:"−"}
+.notice{background:#fffaf0;border:1px solid #e9dfc6;padding:4px 13px;margin:0 0 14px;line-height:1.65}
+.notice>summary{color:#775a31}.notice>div{padding:0 0 11px;font-size:14px}
+.day-tabs{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;padding:0;margin-bottom:13px;overflow:visible}
+.day-tab{min-width:0;border:1px solid var(--line);border-radius:11px;padding:9px 2px;background:white;text-align:center;color:#34463b}
+.day-tab b{font-size:18px;display:block}.day-tab small{font-size:11px;display:block;color:#718078}
+.day-tab.active{background:#345d51;border-color:#345d51;color:white}.day-tab.active small{color:#e4efe4}
+.journey-grid{display:block}.sidebar{display:none!important}.day-card{border:1px solid var(--line);border-radius:17px;box-shadow:none;margin-bottom:12px}
+.day-header{padding:17px 19px 13px;border-bottom:1px solid #eef1ed}
+.day-title h3{font-size:20px;font-family:inherit;margin:8px 0 0;color:#253930;line-height:1.4}.day-title .badge{background:#edf3ed;color:#4a6a55;border-radius:6px;font-size:12px;padding:4px 8px}
+.day-content{border:0;padding:15px 18px}
+.wx-day{background:#f8faf7;border-color:#e2e8df;border-radius:12px;padding:12px;margin:0}
+.wx-day h4{color:#31493a;font-size:15px}.wx-day .wx-temp{font-size:25px}
+.wx-day .wx-advice{font-size:13px;margin:4px 0}.wx-extra>summary{min-height:34px;font-size:13px}
+.wx-day>p.wx-sub{margin:6px 0}.wx-day-group{gap:7px}
+.timeline li{grid-template-columns:78px minmax(0,1fr);min-height:56px;padding:0}.timeline li time{font-size:13px;color:#456c56;align-self:start;padding-top:11px;line-height:1.4}
+.timeline li section{border-left:1px solid #dce7dc;padding:0 0 0 14px;min-width:0}
+.timeline li section::before{background:#668875;border-color:#e9f2e8;top:18px}
+.event-fold>summary{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:11px 0!important;font-size:15px;color:#2d3e35;font-weight:650;line-height:1.45;list-style:none}
+.event-fold p{font-size:13px!important;color:#58655e;margin:0 0 12px!important;line-height:1.65}
+.meals{background:#f2f5ef;color:#4a6050;display:grid;gap:6px;padding:12px;border-radius:10px;font-size:13px;margin:12px 0}
+.day-note{padding:4px 11px;background:#fff9ec;border:1px solid #f0e4ce;border-radius:10px;font-size:13px}.day-note p{margin:0 0 9px}
+.two-grid{gap:12px}.flightcard,.panel{border:1px solid var(--line);border-radius:15px;background:white;box-shadow:none}
+.flightcard .cardtop{margin-bottom:14px}.flightcard .pill{background:#edf3ed;color:#345d51}
+.flightcard .flightfoot{font-size:13px;line-height:1.65}.flight-route strong{font-size:30px}.flight-route small{font-size:12px}
+.panel.info-fold{padding:8px 15px}.panel.info-fold>summary{font-size:15px}.panel.info-fold p{font-size:14px;line-height:1.7}.panel.info-fold[open]{padding-bottom:15px}
+#prepare>.weather,#prepare .weather{margin:8px 0 0}.check-progress{margin:14px 0 10px;padding:15px;border-radius:14px;background:#fff;border:1px solid var(--line)}
+.progress-bar{background:#e4ece3}.progress-bar i{background:#5a8169}
+.check-grid{grid-template-columns:1fr;gap:9px}.check-group{padding:7px 14px;border-radius:13px;border-color:var(--line)}
+.check-group>summary{min-height:44px;gap:8px}.check-group>summary>span{flex:1}.check-group>summary>small{color:#5b7061;font-size:12px;font-weight:600}
+.check-group[open]{padding-bottom:12px}.check-group label{min-height:44px;font-size:14px;padding-top:7px;padding-bottom:7px}
+.budget-grid{grid-template-columns:minmax(220px,.8fr) minmax(0,1.3fr);gap:12px}.budget-total{background:#345d51;border-radius:16px;padding:20px}
+.budget-total strong{font-variant-numeric:tabular-nums}.budget-total small{font-size:12px}.budget-total .eyebrow{color:#e2f0df}.budget-row{padding:10px 0}
+#tripDirectory{background:transparent;border:0;padding:0;margin:17px 0 0;max-width:none}.hub-page{padding:0}
+.shared-fold{padding:7px 15px;border:1px solid var(--line);border-radius:14px;background:#fff}.shared-fold .hub-grid{padding:8px 0}
+.hub-card{border-color:var(--line)!important}.hub-card h3{font-size:16px!important}
+.emergency-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:15px}
+.emergency-card{background:white;border:1px solid #e0ccc4;border-radius:14px;text-align:center;padding:16px 8px;display:grid;color:#8b352d}
+.emergency-card strong{font-size:27px;line-height:1.2}.emergency-card span{font-size:14px}
+.app-page{max-width:100%;margin:3px 0 0;padding:0 0 22px}.app-page-head{margin-bottom:16px}
+.profile-group{background:white;border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin-bottom:13px}
+.profile-group h3{font:650 14px/1.5 inherit;color:#64746a;font-size:14px;margin:0 0 5px}
+.profile-row{width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px;text-align:left;border:0;border-top:1px solid #edf1ea;background:transparent;color:#283b30;font-size:15px;padding:13px 2px;min-height:48px;font-weight:600}
+.profile-row span:last-child{color:#84978a;font-size:21px}.profile-row:hover{color:#345d51}
+#profileStatus .family-banner{background:#f0f5ee;border:0;border-radius:10px;font-size:12px;padding:7px 10px;justify-content:space-between}
+#profileStatus .family-banner [data-family-open]{display:none}#profileStatus .family-banner button{min-height:34px;font-size:12px;padding:4px 9px}
+#profileStatus .app-status{font-size:12px;background:transparent;color:#65786a;text-align:left;padding:7px 0}
+#appProfile .sources{display:block!important;background:white;border:1px solid var(--line);padding:8px 15px;border-radius:15px;margin-top:13px}
+#appProfile .sources p{font-size:13px}
+.app-tabbar{background:#fdfefaed;gap:2px;border-color:var(--line);box-shadow:0 -4px 18px #20372b0a;padding-top:5px}
+.app-tabbar button{color:#67766c;max-width:155px;font-size:12px;min-height:54px}.app-tabbar button.active{background:#e6efe6;color:#345d51}
+.app-tabbar button:focus-visible,.home-actions button:focus-visible,.day-tab:focus-visible,.profile-row:focus-visible{outline:2px solid #345d51}
+.ledger-summary{box-shadow:none}.ledger-btn{background:#345d51}.ledger-btn.secondary{background:#fff}
+.family-notice{font-size:14px;margin:10px auto 0;max-width:884px;padding:10px 14px}.family-dialog{background:#fcfdfa;border-color:var(--line);border-radius:18px}
+.family-dialog h2,.family-dialog h3,.family-dialog h4{color:#345d51}.family-dialog .family-primary{background:#345d51;border-color:#345d51}
+.family-dialog input,.family-dialog select,.family-dialog textarea{border-color:#d4dfd5}.family-admin-tabs button.active{background:#345d51!important;border-color:#345d51!important}
+body[data-mode="elder"]{padding-bottom:14px}body[data-mode="elder"] .app-tabbar{display:none}
+.elder-shell{max-width:720px;padding:15px 16px 28px;color:#283c32}
+.elder-today{background:#345d51;box-shadow:none;border-radius:17px;padding:20px}
+.elder-today h1{font-size:34px;margin-bottom:9px}.elder-today h2{font-size:23px}.elder-today p{font-size:17px;margin-bottom:16px}.elder-date-label{color:#e2eee2}.elder-date-nav button,.elder-today select{background:#fff;color:#345d51;border-color:#d9e3d9}
+.elder-quiet,.elder-panel button,.elder-wide{color:#345d51;border-color:#d4ded1}.elder-shortcuts{gap:8px;margin:12px 0}
+.elder-shortcuts a{border-color:var(--line);color:#345d51;font-size:17px;min-height:55px}
+.elder-panel{border-color:var(--line);border-radius:16px;padding:17px;margin:12px 0}
+.elder-panel h2{color:#345d51;font-size:23px;margin-bottom:12px}
+.elder-event-fold>summary{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:19px;font-weight:650;line-height:1.45;list-style:none}
+#elderEvents li{border-color:#9abca7;padding-bottom:14px}#elderEvents time{color:#456c56;font-size:17px}
+#elderEvents p{font-size:17px;margin:7px 0 0}.elder-panel .info-fold{margin-top:12px}
+.elder-fold{background:white;border:1px solid var(--line);border-radius:14px;margin:11px 0;padding:8px 15px}
+.elder-fold>summary{font-size:19px;min-height:48px}.elder-fold>.elder-panel{padding:0;border:0;margin:0 0 9px}.elder-fold>.elder-panel>h2{display:none}
+.elder-status-row{font-size:12px;margin-bottom:9px}.elder-status-row #elderStatus{font-size:12px;padding:7px 10px}
+.elder-family-banner{background:#edf3ed;border:1px solid var(--line);border-radius:11px;font-size:13px}.elder-family-banner button{font-size:13px;min-height:42px}
+@media(max-width:700px){.content{padding:14px 15px 25px}.hero-inner{padding:20px}.topbar{padding:9px 15px;min-height:62px}.hero h1{font-size:32px}.section-head h2,.app-page h2{font-size:24px}.budget-grid{grid-template-columns:1fr}.flightcard{padding:15px}.two-grid{grid-template-columns:1fr}.weather-home{padding:14px}.wx-mini strong{font-size:12px}.day-content{padding:13px}.day-header{padding:15px 13px}.timeline li{grid-template-columns:64px minmax(0,1fr)}.timeline li section{padding-left:12px}.family-notice{margin:9px 12px 0}.app-page-head{gap:7px}.app-page-head .ledger-btn{font-size:12px;padding:8px}.budget-row{font-size:13px}}
+@media(max-width:360px){.content{padding:12px 10px 23px}.day-tabs{gap:3px}.day-tab b{font-size:16px}.day-tab small{font-size:10px}.home-actions{gap:6px}.home-actions button{font-size:12px}.wx-mini{padding:6px 1px}.wx-mini strong{font-size:11px}.topbar{justify-content:space-between;gap:5px}.topbar .brand{font-size:16px}.topbar #elderMode{font-size:12px;padding:8px}}
+@media print{body{background:white}.content{padding:0}.hero,#homeActions,#weatherHome,.topbar,.app-tabbar,.section-head button,.day-tabs{display:none!important}.day-card{break-inside:avoid}.event-fold>summary::after,.info-fold>summary::after{display:none}.hub-hidden{display:none!important}}
+
+body[data-app-tab="profile"] #top #appProfile .sources{display:block!important}
+.profile-group h3{font-family:inherit;font-weight:650;line-height:1.5}
+
+.home-actions:has(#homeWallet:not([hidden])){grid-template-columns:repeat(4,minmax(0,1fr))}
+@media(max-width:480px){.home-actions:has(#homeWallet:not([hidden])){grid-template-columns:repeat(2,minmax(0,1fr))}.home-actions:has(#homeWallet:not([hidden])) button{min-height:73px}}
