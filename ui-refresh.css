@@ -121,3 +121,11 @@ body[data-app-tab="profile"] #top #appProfile .sources{display:block!important}
 
 .home-actions:has(#homeWallet:not([hidden])){grid-template-columns:repeat(4,minmax(0,1fr))}
 @media(max-width:480px){.home-actions:has(#homeWallet:not([hidden])){grid-template-columns:repeat(2,minmax(0,1fr))}.home-actions:has(#homeWallet:not([hidden])) button{min-height:73px}}
+
+/* Keep upcoming-date weather compact so the itinerary stays above the fold. */
+#days .wx-extra>summary,#days .day-note>summary{padding:4px 0!important;min-height:32px}
+#days .wx-extra{margin:0}
+#days .wx-extra>summary::after{font-size:16px}
+#days .wx-day-group:has(>.wx-day:nth-child(2)){grid-template-columns:repeat(2,minmax(0,1fr))}
+.day-tab b{color:#34463b}.day-tab.active b{color:white}
+@media(max-width:540px){#days .wx-day-group:has(>.wx-day:nth-child(2)){grid-template-columns:1fr}#days .wx-day{padding:9px 11px}#days .wx-day>p.wx-sub{margin:3px 0}}

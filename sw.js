@@ -1,6 +1,6 @@
 "use strict";
 // Increment when any cached application file changes.
-const CACHE = "changan-pwa-v7";
+const CACHE = "changan-pwa-v8";
 const ASSETS = ["/", "/index.html", "/style.css", "/app.js", "/pwa.css", "/pwa.js",
   "/family.css", "/family-config.js", "/family.js", "/mobile-app.css", "/mobile-app.js", "/weather.js", "/weather.css", "/ui-refresh.css", "/manifest.webmanifest", "/xi-an.png", "/icon-180.png", "/icon-192.png",
   "/icon-512.png", "/icon-maskable.png"];
