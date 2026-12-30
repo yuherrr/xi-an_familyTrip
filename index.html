@@ -13,6 +13,7 @@
 <link rel="stylesheet" href="pwa.css">
 <link rel="stylesheet" href="family.css">
 <link rel="stylesheet" href="mobile-app.css">
+<link rel="stylesheet" href="weather.css">
 </head>
 <body>
 <header class="topbar">
@@ -41,7 +42,7 @@
     <a href="#elderTravel">交通住宿</a><a href="#elderPayment">如何付款</a><a href="#elderHelp">紧急联系</a>
   </nav>
   <section class="elder-panel" id="elderItinerary"><h2>当天行程</h2><ol id="elderEvents"></ol><p class="elder-note" id="elderNote"></p></section>
-  <section class="elder-panel" id="elderClothes"><h2>今天怎么穿？</h2><p id="elderWeather"></p><ul id="elderClothing"></ul><small>气温仅为历史参考，不是实时天气；出发前请确认预报。</small></section>
+  <section class="elder-panel" id="elderClothes"><h2>今天怎么穿？</h2><p id="elderWeather"></p><ul id="elderClothing"></ul><small id="elderWeatherHint">气温仅为历史参考，不是实时天气；出发前请确认预报。</small><div id="elderWeatherLive"></div></section>
   <section class="elder-panel" id="elderFood"><h2>用餐安排</h2><p class="elder-emphasis" id="elderMeal"></p><p id="elderFoodText"></p></section>
   <section class="elder-panel" id="elderTravel"><h2>交通与住宿</h2><p><strong>住宿：</strong><span id="elderStay"></span></p><p id="elderTravelText"></p><div class="elder-info"><strong>酒店中文名称及地址</strong><p id="elderHotel"></p><button id="elderCopyHotel">复制酒店资料</button></div></section>
   <section class="elder-panel" id="elderPayment"><h2>在中国怎么付款？</h2><ol class="elder-steps"><li>打开 TNG eWallet，确认可以使用境外付款。</li><li>看到支持 Alipay+ 的商家二维码，点 Scan 扫码；若商家扫描你的付款码，则选择境外付款码。</li><li>看清楚人民币金额和马币扣款，再确认付款。</li></ol><p>付款失败时请家人协助，备用支付宝或少量人民币现金。付款需要网络及账户可用；本手册不能付款。</p><a class="elder-link" href="https://www.tngdigital.com.my/blog/how-to-use-alipay-qr-payment-with-tng-ewallet-in-china/" target="_blank" rel="noopener">TNG 官方使用说明（联网）</a></section>
@@ -86,6 +87,7 @@
  <div><span>旅行安排</span><strong>7 天</strong><em>2/7–2/13，含往返</em></div>
  <div><span>西安温度参考</span><strong>-2° / 7°</strong><em>历史参考，不是实时预报</em></div>
 </section>
+<section id="weatherHome" class="weather-home" aria-label="实时天气"><h2>实时天气</h2><p>正在获取天气资料…</p></section>
 <section class="section" id="itinerary">
   <div class="section-head"><div><div class="eyebrow">行程总览</div><h2>七天，一路向长安</h2><p>上海中转独立安排；西安部分依据你提供的旅行社「5天4晚高端自由行」。</p></div><button class="outline" id="expandAll">展开全部</button></div>
   <div class="notice"><b>先确认旅行社日期：</b>7日23:55才抵达西安，暂按8日为D1、12日为D5排程。7日深夜到达后实际是8日凌晨入住，须确认接机、7日晚房间及总住宿晚数是否包含。旅行社确认前，以下时间均为建议。</div>
@@ -130,4 +132,5 @@
 <script src="family-config.js"></script>
 <script src="family.js"></script>
 <script src="mobile-app.js"></script>
+<script src="weather.js"></script>
 </body></html>

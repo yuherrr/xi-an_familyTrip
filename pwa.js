@@ -54,6 +54,7 @@
     const hotel=$("hotel").value.trim();
     $("elderHotel").textContent=hotel||"尚未填写，请出发前让家人在完整版填写，并记下中文地址。";
     $("elderCopyHotel").disabled=!hotel;
+    document.dispatchEvent(new Event("trip:elder-day"));
   }
   function pick(index) { selectedDay=Math.max(0,Math.min(DAYS.length-1,index));renderDay(); }
   function renderOptions(){
