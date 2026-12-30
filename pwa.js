@@ -21,15 +21,6 @@
     document.dispatchEvent(new CustomEvent("trip:mode",{detail:mode}));
     if (persist) { if(!location.hash.startsWith("#join="))history.replaceState(null,"",location.pathname+location.search); window.scrollTo(0,0); }
   }
-  const travelText = [
-    "槟城飞上海浦东，滴滴往返市区，晚上飞西安；务必准时返回机场。23:55抵达，旅行社专车接机。",
-    "旅行社专车接机并送酒店，先休息。接机与凌晨入住安排须提前确认。",
-    "旅行社安排当天交通。去华清宫、大雁塔及大唐不夜城，返程地点听从安排。",
-    "旅行社安排当天交通；上下城墙和看演出时注意体力及集合时间。",
-    "旅行社安排当天交通；兵马俑与回民街，记住集合地点。",
-    "根据返程航班由旅行社送机。西安飞深圳，深圳住宿安排待确认。",
-    "深圳机场返回槟城，按实际客票与值机要求提前到机场。"
-  ];
   function renderDay() {
     const day=DAYS[selectedDay], today=todayIndex();
     $("elderDateLabel").textContent=selectedDay===today.index?today.label:"查看其他日期 · "+day.tag;
@@ -45,9 +36,9 @@
     }));
     $("elderNote").textContent=day.note;
     $("elderMeal").textContent=day.meal;
-    $("elderFoodText").textContent=selectedDay===0?"上海可尝小笼包、生煎包；晚餐优先配合航班。":selectedDay===6?"按航班时间安排早餐或简餐。":"西安可按体力尝试肉夹馍、羊肉泡馍、油泼面等，注意吃热食、及时喝水。";
+    $("elderFoodText").textContent="";
     $("elderStay").textContent=day.stay;
-    $("elderTravelText").textContent=$("hotel").readOnly?day.summary:(travelText[selectedDay]||day.summary);
+    $("elderTravelText").textContent=day.summary;
     $("elderWeather").textContent=selectedDay===6?"深圳、槟城与西安温差较大，按当地预报调整穿衣。":selectedDay===0?"上海中转后深夜抵达西安，注意两地温差并随身带保暖层。":"西安2月上旬历史气温参考：早晚约 -2°C，白天约 7°C（可能更冷或更暖）。";
     const clothing=selectedDay===6?["轻便外套，方便进入空调环境","长裤、舒适鞋子","把厚外套装进随身可取的行李"]:["保暖内衣＋毛衣或抓绒","羽绒服、防风外套、围巾或帽子","保暖长裤、厚袜、舒适防滑鞋"];
     $("elderClothing").replaceChildren(...clothing.map(text=>{const li=document.createElement("li");li.textContent=text;return li}));

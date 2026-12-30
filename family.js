@@ -233,7 +233,7 @@
     document.addEventListener('trip:data',()=>{renderHubRead();if(!snapshot){hubSelected=null;$('hubList').replaceChildren();$('hubEditor').replaceChildren();$('hubStats').replaceChildren()}});
     const linkPages={'#itinerary':'itinerary','#transport':'flights','#prepare':'prepare','#budget':'budget'};
     document.addEventListener('click',e=>{const a=e.target.closest('a[href]');if(a&&linkPages[a.getAttribute('href')]&&!$('top').hidden){e.preventDefault();showHubPage(linkPages[a.getAttribute('href')],true)}});
-    const overview=$('itinerary').querySelector('.section-head p');if(overview)overview.textContent='上海部分自主安排；西安按旅行社提供的景点顺序暂排，具体时间以最终确认为准。';
+    const overview=$('itinerary').querySelector('.section-head p');if(overview)overview.textContent='2月7日至11日为旅行社行程，2月12日至13日返程。航班显示准确时刻，其余活动按时段安排。';
     showHubPage('home');
   }
   function showHubPage(page,scroll=false){if(archivedHubCategories.has(page))page='flights';hubPage=page;for(const b of document.querySelectorAll('[data-hub-page]')){const active=b.dataset.hubPage===page;b.classList.toggle('active',active);b.setAttribute('aria-pressed',String(active))}const show={itinerary:'itinerary',flights:'transport',prepare:'prepare',budget:'budget'};for(const id of ['itinerary','transport','prepare','budget'])$(id).classList.toggle('hub-hidden',show[page]!==id);renderHubRead();document.dispatchEvent(new CustomEvent("trip:page",{detail:page}));if(scroll)window.scrollTo({top:0,behavior:'smooth'})}
